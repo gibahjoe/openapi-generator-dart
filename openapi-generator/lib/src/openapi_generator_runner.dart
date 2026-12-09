@@ -10,8 +10,10 @@ import 'package:openapi_generator/src/gen_on_spec_changes.dart';
 import 'package:openapi_generator/src/models/output_message.dart';
 import 'package:openapi_generator/src/process_runner.dart';
 import 'package:openapi_generator/src/utils.dart';
+import 'package:openapi_generator/src/validate_serializer.dart';
 import 'package:openapi_generator_annotations/openapi_generator_annotations.dart'
     as annots;
+import 'package:openapi_generator_cli/generator_config.dart';
 import 'package:path/path.dart' as path;
 import 'package:source_gen/source_gen.dart';
 
@@ -49,6 +51,8 @@ class OpenapiGenerator extends GeneratorForAnnotation<annots.Openapi> {
       } else {
         // Transform the annotations.
         final args = GeneratorArguments(annotations: annotations);
+        validateSerializer(args.generator, args.additionalProperties,
+            File(ConfigDefaults.configFileName));
 
         // Determine if the project has a dependency on the flutter sdk or not.
         final baseCommand = await checkPubspecAndWrapperForFlutterSupport(
@@ -59,6 +63,8 @@ class OpenapiGenerator extends GeneratorForAnnotation<annots.Openapi> {
         return await generatorV2(
             args: args, baseCommand: baseCommand, buildStep: buildStep);
       }
+    } on InvalidGenerationSourceError {
+      rethrow;
     } catch (e, st) {
       late OutputMessage communication;
       if (e is! OutputMessage) {

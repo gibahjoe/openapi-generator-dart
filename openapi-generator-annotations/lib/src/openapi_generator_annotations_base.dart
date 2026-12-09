@@ -604,8 +604,8 @@ class AdditionalProperties {
     }
     buffer.writeln('  enumUnknownDefaultCase: $enumUnknownDefaultCase,');
     buffer.writeln('  wrapper: $wrapper,');
-    buffer
-        .writeln('  legacyDiscriminatorBehavior: $legacyDiscriminatorBehavior');
+    buffer.writeln(
+        '  legacyDiscriminatorBehavior: $legacyDiscriminatorBehavior,');
     buffer.write(')');
     return buffer.toString();
   }
@@ -866,7 +866,13 @@ enum DioDateLibrary {
   timemachine
 }
 
-enum DioSerializationLibrary { builtValue, jsonSerializable }
+enum DioSerializationLibrary {
+  builtValue,
+  jsonSerializable,
+
+  /// Requires upstream dart-dio 7.27.0+ and Dart 3.8+ in the generated SDK.
+  freezed,
+}
 
 enum SerializationFormat { json, proto }
 
@@ -921,6 +927,8 @@ class EnumTransformer {
       case 'built_value':
       case 'builtValue':
         return DioSerializationLibrary.builtValue;
+      case 'freezed':
+        return DioSerializationLibrary.freezed;
     }
     return null;
   }
@@ -929,7 +937,9 @@ class EnumTransformer {
     switch (lib) {
       case DioSerializationLibrary.jsonSerializable:
         return 'json_serializable';
-      default:
+      case DioSerializationLibrary.freezed:
+        return 'freezed';
+      case DioSerializationLibrary.builtValue:
         return 'built_value';
     }
   }
