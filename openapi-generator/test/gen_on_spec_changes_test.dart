@@ -29,7 +29,7 @@ void main() {
           await loadSpec(
               specConfig: InputSpec(path: './thisIsSomeInvalidPath.wrong'));
           fail('Should\'ve thrown as not supported file type.');
-        } catch (e, _) {
+        } catch (e) {
           expect((e as OutputMessage).message, 'Invalid spec file format.');
         }
       });
@@ -72,7 +72,7 @@ void main() {
           await loadSpec(
               specConfig: InputSpec(path: './thisIsSomeInvalidPath.yaml'));
           fail('Should\'ve thrown as not supported file type.');
-        } catch (e, _) {
+        } catch (e) {
           expect((e as OutputMessage).message,
               'Unable to find spec file ./thisIsSomeInvalidPath.yaml');
         }
@@ -83,7 +83,7 @@ void main() {
               specConfig: InputSpec(path: './nonValidCacheSpecPath.yaml'),
               isCached: true);
           expect(cached, isEmpty);
-        } catch (e, _) {
+        } catch (e) {
           fail(
               'Should return empty map when spec path is cached spec but not found');
         }
@@ -94,7 +94,7 @@ void main() {
             final mapped = await loadSpec(
                 specConfig: InputSpec(path: supportedExtensions['json']!));
             expect(mapped, jsonSpecFile);
-          } catch (e, _) {
+          } catch (e) {
             print(e);
             fail('should have successfully loaded json spec');
           }
@@ -104,7 +104,7 @@ void main() {
             final loaded = await loadSpec(
                 specConfig: InputSpec(path: supportedExtensions['yaml']!));
             expect(loaded, jsonSpecFile);
-          } catch (_, __) {
+          } catch (_) {
             fail('Should successfully convert yaml to Map');
           }
         });
@@ -113,7 +113,7 @@ void main() {
             final loaded = await loadSpec(
                 specConfig: InputSpec(path: supportedExtensions['yml']!));
             expect(loaded, jsonSpecFile);
-          } catch (_, __) {
+          } catch (_) {
             fail('Should successfully convert yml to Map');
           }
         });
@@ -129,7 +129,7 @@ void main() {
             final spec =
                 await loadSpec(specConfig: RemoteSpec(path: url.toString()));
             expect(spec, expected);
-          } catch (e, _) {
+          } catch (e) {
             fail('Should load remote files successfully');
           }
         });
@@ -141,7 +141,7 @@ void main() {
                 'https://raw.githubusercontent.com/Nexushunter/tagmine-api/main/openapi.yml');
             await loadSpec(specConfig: RemoteSpec(path: url.toString()));
             fail('Should fail when remote files can\'t be found');
-          } catch (e, _) {
+          } catch (e) {
             final errorMessage = e as OutputMessage;
             expect(errorMessage.level, Level.SEVERE);
             expect(errorMessage.additionalContext, 404);
@@ -342,7 +342,7 @@ void main() {
         // Test the rerun succeeds too
         await cacheSpec(outputLocation: path, spec: jsonSpecFile);
         expect(File(path).existsSync(), isTrue);
-      } catch (e, _) {
+      } catch (e) {
         fail('should\'ve successfully cached diff');
       }
     });

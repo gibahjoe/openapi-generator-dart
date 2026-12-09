@@ -56,7 +56,7 @@ class OpenapiGenerator extends GeneratorForAnnotation<annots.Openapi> {
             ? 'flutter'
             : 'dart';
 
-        return generatorV2(
+        return await generatorV2(
             args: args, baseCommand: baseCommand, buildStep: buildStep);
       }
     } catch (e, st) {
