@@ -26,7 +26,7 @@ void main() {
             await checkPubspecAndWrapperForFlutterSupport(
                 providedPubspecPath: '${basePath}empty_pubspec.yaml');
             fail('Should\'ve thrown invalid error');
-          } catch (e, _) {
+          } catch (e) {
             expect(e, 'Invalid pubspec.yaml');
           }
         });
@@ -36,7 +36,7 @@ void main() {
             await checkPubspecAndWrapperForFlutterSupport(
                 providedPubspecPath: path);
             fail('Should\'ve thrown missing pubspec error');
-          } catch (e, _) {
+          } catch (e) {
             expect(e, 'Pubspec doesn\'t exist at path: $path');
           }
         });

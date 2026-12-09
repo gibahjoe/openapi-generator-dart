@@ -122,7 +122,7 @@ void main() {
               test('path is null', () {
                 try {
                   delegate.header();
-                } catch (e, _) {
+                } catch (e) {
                   expect(e, isA<AssertionError>());
                   expect(e.toString(), missingPathAssertion.toString());
                 }
@@ -130,7 +130,7 @@ void main() {
               test('path is empty', () {
                 try {
                   delegate.header(path: '');
-                } catch (e, _) {
+                } catch (e) {
                   expect(e, isA<AssertionError>());
                   expect(e.toString(), missingPathAssertion.toString());
                 }
@@ -142,7 +142,7 @@ void main() {
                   final delegate = AWSRemoteSpecHeaderDelegate(
                       bucket: 'bucket', accessKeyId: '', secretAccessKey: '');
                   delegate.header(path: 'openapi.yaml');
-                } catch (e, _) {
+                } catch (e) {
                   expect(e, isA<AssertionError>());
                   expect(e.toString(), thrown.toString());
                 }
@@ -163,7 +163,7 @@ void main() {
                     'openapi.yaml',
                     dateTimeUsed);
                 expect(actualHeaders['Authorization'], expectedAuthHeader);
-              } catch (e, _) {
+              } catch (e) {
                 fail('should not fail when provided the required values');
               }
             });

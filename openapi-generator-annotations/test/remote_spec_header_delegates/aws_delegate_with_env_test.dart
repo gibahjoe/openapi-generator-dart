@@ -24,7 +24,7 @@ void main() {
               'openapi.yaml',
               dateTimeUsed);
           expect(actualHeaders['Authorization'], expectedAuthHeader);
-        } catch (e, _) {
+        } catch (e) {
           fail('should not fail when provided the required values');
         }
       },
@@ -40,7 +40,7 @@ void main() {
         final delegate = AWSRemoteSpecHeaderDelegate(bucket: 'bucket');
         try {
           delegate.header(path: 'openapi.yaml');
-        } catch (e, _) {
+        } catch (e) {
           expect(e, isA<AssertionError>());
           expect(e.toString(), thrown.toString());
         }

@@ -41,10 +41,10 @@ jobs:
       - name: Install Docker Compose
         run: |
           sudo apt-get update
-          sudo apt-get install -y docker-compose
+          sudo apt-get install -y docker-compose-v2
       - name: Start Docker compose containers
-#         if: ${{ matrix.work_dir == 'openapi-generator' }}
-        run:  melos exec --scope="openapi_generator" -- bash -c "cd \$MELOS_PACKAGE_PATH && docker-compose -f docker-compose.yaml up -d --build"
+        working-directory: openapi-generator
+        run: docker compose up -d --build
       - name: Run tests
         run: melos run test:all
 
@@ -70,7 +70,8 @@ jobs:
             verbose: true
 
       - name: Stop Docker Container
-        run: melos exec --scope="openapi_generator" -- bash -c "cd \$MELOS_PACKAGE_PATH && docker-compose -f "docker-compose.yaml" down"
+        working-directory: openapi-generator
+        run: docker compose down
 
   build:
     name: Build example project 🛠️

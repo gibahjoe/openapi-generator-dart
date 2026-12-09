@@ -67,7 +67,7 @@ extension TypeMethods on ConstantReader {
       final enumIndex = objectValue.getField('index')!.toIntValue();
 
       return values[enumIndex];
-    } catch (_, __) {
+    } catch (_) {
       throw Exception(
           'Could not read constant via enumValue<$T>(). $this is not an instance of $T.');
     }
