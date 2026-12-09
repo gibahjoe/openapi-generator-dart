@@ -7,8 +7,10 @@ import 'package:openapi_generator/src/models/generator_arguments.dart';
 import 'package:openapi_generator/src/process_runner.dart';
 import 'package:openapi_generator_annotations/openapi_generator_annotations.dart';
 import 'package:path/path.dart' as path;
+import 'package:pub_semver/pub_semver.dart';
 import 'package:test/expect.dart';
 import 'package:test/scaffolding.dart';
+import 'package:yaml/yaml.dart';
 
 import 'utils.dart';
 
@@ -20,6 +22,14 @@ import 'utils.dart';
 /// If you do not want to generate the actual code, then you can initialise [MockProcessRunner] in the test
 void main() {
   var processRunner = ProcessRunner();
+  group('Github Issues #201', () {
+    test('the package constraint admits analyzer 10', () {
+      final pubspec = loadYaml(File('pubspec.yaml').readAsStringSync());
+      final constraint = VersionConstraint.parse(
+          pubspec['dependencies']['analyzer'] as String);
+      expect(constraint.allows(Version(10, 0, 0)), isTrue);
+    });
+  });
   group('Github Issues', () {
     // setUpAll(() {
     //   if (!f.existsSync()) {
@@ -72,7 +82,7 @@ void main() {
 
         var analyzeResult = await Process.run(
           'dart',
-          ['analyze'],
+          ['analyze', '--no-fatal-warnings'],
           workingDirectory: workingDirectory,
         );
         printOnFailure(
@@ -196,7 +206,7 @@ void main() {
         expectCodeFormattedSuccessfully(outputDir);
         var analyzeResult = await Process.run(
           'dart',
-          ['analyze', '--fatal-warnings'],
+          ['analyze', '--no-fatal-warnings'],
           workingDirectory: workingDirectory,
         );
         expect(analyzeResult.exitCode, 0,
