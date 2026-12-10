@@ -4,6 +4,8 @@ library github_issues_test;
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:mockito/mockito.dart' show Fake;
+import 'package:source_gen/source_gen.dart' show InvalidGenerationSourceError;
 import 'package:openapi_generator/src/validate_serializer.dart';
 import 'package:openapi_generator/src/models/generator_arguments.dart';
 import 'package:openapi_generator/src/process_runner.dart';
@@ -15,6 +17,20 @@ import 'package:test/scaffolding.dart';
 import 'package:yaml/yaml.dart';
 
 import 'utils.dart';
+
+// A permissions-based test would still read the file when run as root.
+class _UnreadableConfig extends Fake implements File {
+  @override
+  final String path;
+  _UnreadableConfig(this.path);
+
+  @override
+  bool existsSync() => true;
+
+  @override
+  String readAsStringSync({Encoding encoding = utf8}) =>
+      throw FileSystemException('Permission denied', path);
+}
 
 /// We test the build runner by mocking the specs and then checking the output
 /// content for the expected generate command.
@@ -57,6 +73,30 @@ void main() {
               throwsA(predicate((e) => e.toString().contains(version))));
         });
       }
+      for (final entry in {'truncated JSON': '{', 'JSON array': '[]'}.entries) {
+        test('reports the config path and remedy for ${entry.key}', () {
+          config.writeAsStringSync(entry.value);
+          expect(
+              validate,
+              throwsA(isA<InvalidGenerationSourceError>().having(
+                (e) => e.message,
+                'message',
+                allOf(contains('Invalid ${config.path}:'),
+                    contains('"openapiGeneratorVersion": "7.27.0"')),
+              )));
+        });
+      }
+      test('reports the filesystem error separately from invalid JSON', () {
+        expect(
+          () => validateSerializer(
+              Generator.dio, freezed, _UnreadableConfig(config.path)),
+          throwsA(isA<InvalidGenerationSourceError>().having(
+            (e) => e.message,
+            'message',
+            contains('Cannot read ${config.path}: Permission denied'),
+          )),
+        );
+      });
       for (final version in ['7.27.0', '7.100.0', '8.0.0']) {
         test('accepts $version', () {
           config.writeAsStringSync(
