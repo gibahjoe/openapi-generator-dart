@@ -11,6 +11,8 @@ class ConfigDefaults {
 
 /// Configuration keys as static constants
 class ConfigKeys {
+  /// Absolute path to the Java executable; null or omitted uses java on PATH.
+  static const javaExecutable = 'javaExecutable';
   static const openapiGeneratorVersion = 'openapiGeneratorVersion';
   static const additionalCommands = 'additionalCommands';
   static const downloadUrlOverride = 'downloadUrlOverride';

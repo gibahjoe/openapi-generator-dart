@@ -15,7 +15,7 @@
 
 > **Java is required to use this library.**  
 > The OpenAPI Generator CLI is a Java application.  
-> Please ensure you have Java (version 8 or higher) installed and available in your system PATH.  
+> Use a Java runtime compatible with your generator JAR. By default, the CLI uses `java` from your system `PATH`.
 > You can check your Java installation with:
 >
 > ```sh
@@ -23,6 +23,23 @@
 > ```
 >
 > If you do not have Java installed, download it from [Adoptium](https://adoptium.net/) or [Oracle](https://www.oracle.com/java/technologies/downloads/).
+
+To select Java for this project without changing your system `PATH`, add
+`javaExecutable` to `openapi_generator_config.json` in the directory where you run
+the generator (or `build_runner`). For example, to use Android Studio's JDK on Windows:
+
+```json
+{
+  "javaExecutable": "C:/Program Files/Android/Android Studio/jbr/bin/java.exe"
+}
+```
+
+Use the absolute path to the **executable**, not the JDK directory. On macOS or
+Linux, use the path to `bin/java`. Omit the setting or use `null` to keep
+using `java` from `PATH`. When an override is set, the CLI prints
+`Using configured Java executable: <path>` before launching Java. To see CLI
+output on a successful `build_runner` run, set `debugLogging: true` on
+`@Openapi` and run `dart run build_runner build --verbose`.
 
 ---
 

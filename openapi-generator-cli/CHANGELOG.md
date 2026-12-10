@@ -1,3 +1,7 @@
+## Unreleased
+
+* Choose Java per project without changing `PATH`: set `"javaExecutable": "C:/Program Files/Android/Android Studio/jbr/bin/java.exe"` in `openapi_generator_config.json`. Use an absolute executable path, or omit the setting to keep the default. See [Select a Java executable](README.md#select-a-java-executable).
+
 ## [5.0.2](https://github.com/gibahjoe/openapi-generator-dart/compare/v5.0.0...v5.0.2) (2024-01-16)
 
 ### Bug Fixes

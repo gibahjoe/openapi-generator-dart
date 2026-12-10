@@ -1,6 +1,7 @@
 @Timeout(Duration(minutes: 5))
 library github_issues_test;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:openapi_generator/src/models/generator_arguments.dart';
@@ -22,6 +23,37 @@ import 'utils.dart';
 /// If you do not want to generate the actual code, then you can initialise [MockProcessRunner] in the test
 void main() {
   var processRunner = ProcessRunner();
+  group('Github Issues #148', () {
+    test(
+        'CLI uses the configured javaExecutable instead of falling back to PATH',
+        () async {
+      final dir = await Directory.systemTemp.createTemp('java path ');
+      addTearDown(() => dir.delete(recursive: true));
+      final javaExecutable =
+          path.join(dir.path, 'missing JDK', 'bin', 'java.exe');
+      final config = File(path.join(dir.path, 'config.json'));
+      await config.writeAsString(jsonEncode({
+        'javaExecutable': javaExecutable,
+        'jarCacheDir': dir.path,
+        'openapiGeneratorVersion': 'test',
+        'customGeneratorUrls': [],
+      }));
+      // An empty cached JAR avoids downloads; the launcher must fail first.
+      await File(path.join(dir.path, 'openapi-generator-cli-test.jar'))
+          .create();
+      final result = await Process.run(Platform.resolvedExecutable, [
+        'run',
+        'openapi_generator_cli:main',
+        '--config',
+        config.path,
+        'version',
+      ]);
+      expect(result.exitCode, isNot(0));
+      expect(result.stdout,
+          contains('Using configured Java executable: $javaExecutable'));
+      expect(result.stderr, contains(javaExecutable));
+    });
+  });
   group('Github Issues #201', () {
     test('the package constraint admits analyzer 10', () {
       final pubspec = loadYaml(File('pubspec.yaml').readAsStringSync());

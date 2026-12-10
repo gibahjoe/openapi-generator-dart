@@ -30,6 +30,25 @@ Pub installs executables into `{flutter sdk dir}/.pub-cache/bin`, which has to b
 
 You can use this package also using the openapi-generator dart plugin that helps you configure the appropriate commands. You can find it [here](https://pub.dev/packages/openapi_generator) 
 
+### Select a Java executable
+
+To select Java for this project without changing your system `PATH`, add
+`javaExecutable` to `openapi_generator_config.json` in the directory where you run
+the generator (or `build_runner`). For example, to use Android Studio's JDK on Windows:
+
+```json
+{
+  "javaExecutable": "C:/Program Files/Android/Android Studio/jbr/bin/java.exe"
+}
+```
+
+Use the absolute path to the **executable**, not the JDK directory. On macOS or
+Linux, use the path to `bin/java`. Omit the setting or use `null` to keep
+using `java` from `PATH`. When an override is set, the CLI prints
+`Using configured Java executable: <path>` before launching Java. To see CLI
+output on a successful `build_runner` run, set `debugLogging: true` on
+`@Openapi` and run `dart run build_runner build --verbose`.
+
 
 ## Known Issues
 ### Dependency issues/conflicts
