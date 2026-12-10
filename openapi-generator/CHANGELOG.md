@@ -25,6 +25,20 @@
 * update README for clarity and formatting; adjust generator arguments and caching logic ([2c85976](https://github.com/gibahjoe/openapi-generator-dart/commit/2c8597617eb90b1635404bae5ea2c20311d202bd))
 * updated analyzer and source_gen dependencies ([7b2b4b7](https://github.com/gibahjoe/openapi-generator-dart/commit/7b2b4b7c2ad63630692cd74be4ca68eda6793b43)), closes [#192](https://github.com/gibahjoe/openapi-generator-dart/issues/192)
 
+## [7.1.0](https://github.com/gibahjoe/openapi-generator-dart/compare/v7.0.0...v7.1.0) (2026-12-10)
+
+
+### Features
+
+* **annotations:** add opt-in Freezed support for Dio clients ([#207](https://github.com/gibahjoe/openapi-generator-dart/issues/207)) ([e901ad3](https://github.com/gibahjoe/openapi-generator-dart/commit/e901ad3e5dc416e49d11ac0ff1d9df777170554d))
+* **annotations:** expose optional PATCH fields and immutable Dart models ([#209](https://github.com/gibahjoe/openapi-generator-dart/issues/209)) ([ebb325b](https://github.com/gibahjoe/openapi-generator-dart/commit/ebb325bff938afa6aa62775a4f69ee00370a9a90))
+* **cli:** allow selecting the Java executable per project ([#208](https://github.com/gibahjoe/openapi-generator-dart/issues/208)) ([da42bb3](https://github.com/gibahjoe/openapi-generator-dart/commit/da42bb3e748850dcf3013752c820aaf16e1233e4))
+
+
+### Bug Fixes
+
+* **generator:** support analyzer 9 and 10 ([#205](https://github.com/gibahjoe/openapi-generator-dart/issues/205)) ([d622464](https://github.com/gibahjoe/openapi-generator-dart/commit/d622464014469ae52e3b04b6557d2fede947dc5a))
+
 ## [6.1.0](https://github.com/gibahjoe/openapi-generator-dart/compare/v6.0.0...v6.1.0) (2024-12-15)
 
 
