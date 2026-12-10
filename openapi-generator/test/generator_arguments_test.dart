@@ -11,6 +11,55 @@ import 'utils.dart';
 
 void main() {
   group('GeneratorArguments', () {
+    group('upstream model options', () {
+      Future<List<String>> options(
+          Generator generator, AdditionalProperties properties) async {
+        final args = await getArguments(Openapi(
+          inputSpec: const InputSpec(path: 'openapi.yaml'),
+          generatorName: generator,
+          additionalProperties: properties,
+        ));
+        return args.jarArgs
+            .singleWhere((arg) => arg.startsWith('--additional-properties='))
+            .substring('--additional-properties='.length)
+            .split(',')
+            .where((arg) => ['useOptional', 'patchOnly', 'useFinalProperties']
+                .contains(arg.split('=').first))
+            .toList();
+      }
+
+      test('omits unspecified options for Dart and Dio', () async {
+        expect(await options(Generator.dart, const AdditionalProperties()),
+            isEmpty);
+        expect(await options(Generator.dio, const DioProperties()), isEmpty);
+      });
+      for (final value in [true, false]) {
+        test('forwards explicit $value to Dart and Dio', () async {
+          expect(
+              await options(
+                  Generator.dart,
+                  AdditionalProperties(
+                      useOptional: value,
+                      patchOnly: value,
+                      useFinalProperties: value)),
+              unorderedEquals([
+                'useOptional=$value',
+                'patchOnly=$value',
+                'useFinalProperties=$value'
+              ]));
+          expect(
+              await options(Generator.dio,
+                  DioProperties(useOptional: value, patchOnly: value)),
+              unorderedEquals(['useOptional=$value', 'patchOnly=$value']));
+        });
+      }
+      test('does not enable useOptional implicitly', () async {
+        expect(
+            await options(
+                Generator.dart, const AdditionalProperties(patchOnly: true)),
+            ['patchOnly=true']);
+      });
+    });
     group('defaults', () {
       late GeneratorArguments args;
       setUpAll(() =>

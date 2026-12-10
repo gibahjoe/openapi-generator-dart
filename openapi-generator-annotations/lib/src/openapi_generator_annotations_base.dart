@@ -432,6 +432,17 @@ class AWSRemoteSpecHeaderDelegate extends RemoteSpecHeaderDelegate {
 }
 
 class AdditionalProperties {
+  /// Generate `Optional<T>` fields to distinguish omitted values from explicit
+  /// nulls in Dart and Dart-Dio (upstream 7.21.0+). Omit to use upstream defaults.
+  final bool? useOptional;
+
+  /// Limit [useOptional] to PATCH request models. For Dart-Dio with built_value,
+  /// use upstream 7.25.0+ for correct PATCH serialization.
+  final bool? patchOnly;
+
+  /// Generate final fields and `copyWith` in plain Dart models (upstream 7.24.0+).
+  final bool? useFinalProperties;
+
   ///  toggles whether unicode identifiers are allowed in names or not, default is false
   final bool? allowUnicodeIdentifiers;
 
@@ -501,6 +512,9 @@ class AdditionalProperties {
   final bool legacyDiscriminatorBehavior;
 
   const AdditionalProperties({
+    this.useOptional,
+    this.patchOnly,
+    this.useFinalProperties,
     this.allowUnicodeIdentifiers = false,
     this.ensureUniqueParams = true,
     this.useEnumExtension = false,
@@ -523,6 +537,9 @@ class AdditionalProperties {
   /// Produces an [AdditionalProperties] object from the [ConstantReader] [map].
   AdditionalProperties.fromMap(Map<String, dynamic> map)
       : this(
+          useOptional: map['useOptional'],
+          patchOnly: map['patchOnly'],
+          useFinalProperties: map['useFinalProperties'],
           allowUnicodeIdentifiers: map['allowUnicodeIdentifiers'] ?? false,
           ensureUniqueParams: map['ensureUniqueParams'] ?? true,
           useEnumExtension: map['useEnumExtension'] ?? true,
@@ -546,6 +563,10 @@ class AdditionalProperties {
         );
 
   Map<String, dynamic> toMap() => {
+        if (useOptional != null) 'useOptional': useOptional,
+        if (patchOnly != null) 'patchOnly': patchOnly,
+        if (useFinalProperties != null)
+          'useFinalProperties': useFinalProperties,
         'allowUnicodeIdentifiers': allowUnicodeIdentifiers,
         'ensureUniqueParams': ensureUniqueParams,
         'useEnumExtension': useEnumExtension,
@@ -569,6 +590,11 @@ class AdditionalProperties {
   String toString() {
     final buffer = StringBuffer();
     buffer.writeln('AdditionalProperties(');
+    if (useOptional != null) buffer.writeln('  useOptional: $useOptional,');
+    if (patchOnly != null) buffer.writeln('  patchOnly: $patchOnly,');
+    if (useFinalProperties != null) {
+      buffer.writeln('  useFinalProperties: $useFinalProperties,');
+    }
     if (allowUnicodeIdentifiers != null) {
       buffer.writeln('  allowUnicodeIdentifiers: $allowUnicodeIdentifiers,');
     }
@@ -684,6 +710,8 @@ class DioProperties extends AdditionalProperties {
 
   const DioProperties(
       {this.dateLibrary,
+      bool? useOptional,
+      bool? patchOnly,
       this.nullableFields,
       this.serializationLibrary,
       bool allowUnicodeIdentifiers = false,
@@ -703,6 +731,8 @@ class DioProperties extends AdditionalProperties {
       String? sourceFolder,
       Wrapper wrapper = Wrapper.none})
       : super(
+            useOptional: useOptional,
+            patchOnly: patchOnly,
             allowUnicodeIdentifiers: allowUnicodeIdentifiers,
             ensureUniqueParams: ensureUniqueParams,
             prependFormOrBodyParameters: prependFormOrBodyParameters,
