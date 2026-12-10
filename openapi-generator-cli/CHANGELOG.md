@@ -4,6 +4,14 @@
 
 * fixed spec diff tracking
 
+## [7.1.0](https://github.com/gibahjoe/openapi-generator-dart/compare/v7.0.0...v7.1.0) (2026-12-10)
+
+
+### Features
+
+* **annotations:** add opt-in Freezed support for Dio clients ([#207](https://github.com/gibahjoe/openapi-generator-dart/issues/207)) ([e901ad3](https://github.com/gibahjoe/openapi-generator-dart/commit/e901ad3e5dc416e49d11ac0ff1d9df777170554d))
+* **cli:** allow selecting the Java executable per project ([#208](https://github.com/gibahjoe/openapi-generator-dart/issues/208)) ([da42bb3](https://github.com/gibahjoe/openapi-generator-dart/commit/da42bb3e748850dcf3013752c820aaf16e1233e4))
+
 ## [7.0.0](https://github.com/gibahjoe/openapi-generator-dart/compare/v6.1.0...v7.0.0) (2026-05-30)
 
 
