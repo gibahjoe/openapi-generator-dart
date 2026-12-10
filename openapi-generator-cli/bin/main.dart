@@ -154,7 +154,7 @@ Future<void> runMain({
   final configFilePath =
       (configArgIndex != -1 && configArgIndex + 1 < arguments.length)
           ? arguments[configArgIndex + 1]
-          : 'openapi_generator_config.json';
+          : ConfigDefaults.configFileName;
 
   log('Using config file: $configFilePath');
 

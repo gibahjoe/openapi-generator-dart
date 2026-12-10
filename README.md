@@ -136,6 +136,41 @@ import 'package:openapi_generator_annotations/openapi_generator_annotations.dart
 class Example {}
 ```
 
+#### Optional: Generate Freezed models with Dio
+
+Freezed is a beta serializer for `Generator.dio` (not `Generator.dart` or
+`Generator.dioAlt`). It requires upstream OpenAPI Generator 7.27.0 or later
+and Dart 3.8 or later for the generated client. The default upstream JAR is
+still 7.17.0 and does not support Freezed.
+
+In the package where you run `build_runner`, create or update
+`openapi_generator_config.json` to pin the upstream JAR (not the Dart package
+version). Preserve any other settings you already have:
+
+```json
+{
+  "openapiGeneratorVersion": "7.27.0"
+}
+```
+
+In the annotation above, keep `generatorName: Generator.dio` and set:
+
+```dart
+additionalProperties: DioProperties(
+  pubName: 'petstore_api',
+  serializationLibrary: DioSerializationLibrary.freezed,
+),
+```
+
+Leave `runSourceGenOnOutput: true` so the build generates the
+`.freezed.dart` and `.g.dart` parts in the client. Without the serializer
+option, Dio continues to use its default, `built_value`.
+
+An incompatible Freezed configuration fails the build before the generator
+cleans or writes the output directory. If you change only the JSON config
+after a failed build, run `dart run build_runner clean` before building again
+so that `build_runner` does not reuse the cached error.
+
 ### 3. Generate the SDK
 
 Run the build command:

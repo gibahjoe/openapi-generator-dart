@@ -1,5 +1,6 @@
 /// Default configuration values
 class ConfigDefaults {
+  static const configFileName = 'openapi_generator_config.json';
   static const openapiGeneratorVersion = '7.17.0';
   static const additionalCommands = '';
   static const downloadUrlOverride = null;
