@@ -136,6 +136,21 @@ import 'package:openapi_generator_annotations/openapi_generator_annotations.dart
 class Example {}
 ```
 
+#### Optional: PATCH fields and immutable models
+
+These options are passed to the upstream generator only when supplied.
+The default JAR remains 7.17.0 and does not support these options. To use
+both features, set `"openapiGeneratorVersion": "7.25.0"` or newer in your
+project's `openapi_generator_config.json`.
+
+- **PATCH requests:** Use `DioProperties(useOptional: true, patchOnly: true)`
+  for Dio, or the same arguments on `AdditionalProperties` for plain Dart.
+  This distinguishes omitting a field from sending an explicit JSON `null`.
+  The flags require upstream 7.21.0+; use 7.25.0+ for Dio's `built_value`
+  PATCH serialization.
+- **Immutable plain Dart models:** Use `AdditionalProperties(useFinalProperties: true)`
+  with `Generator.dart` for final fields and a generated `copyWith()` (7.24.0+).
+
 #### Optional: Generate Freezed models with Dio
 
 Freezed is a beta serializer for `Generator.dio` (not `Generator.dart` or
