@@ -28,6 +28,7 @@ Future<Map<String, dynamic>> loadOrCreateConfig(String configPath) async {
       ConfigKeys.openapiGeneratorVersion:
           ConfigDefaults.openapiGeneratorVersion,
       ConfigKeys.additionalCommands: ConfigDefaults.additionalCommands,
+      ConfigKeys.javaExecutable: null,
       ConfigKeys.downloadUrlOverride: ConfigDefaults.downloadUrlOverride,
       ConfigKeys.jarCachePath: ConfigDefaults.jarCacheDir,
       ConfigKeys.customGeneratorUrls: ConfigDefaults.customGeneratorUrls,
@@ -72,26 +73,19 @@ Future<void> downloadJar(
       final output = file.openWrite();
       var downloadedBytes = 0;
 
-      await response.stream.listen(
-        (chunk) {
+      try {
+        await output.addStream(response.stream.map((chunk) {
           downloadedBytes += chunk.length;
-          output.add(chunk);
-
-          // Display progress if content length is known
           if (contentLength != 0) {
             final progress = (downloadedBytes / contentLength) * 100;
             log('\rProgress: ${progress.toStringAsFixed(2)}%');
           }
-        },
-        onDone: () async {
-          await output.close();
-          log('\nDownloaded to $outputPath\n');
-        },
-        onError: (e) {
-          log('\nDownload failed: $e\n');
-        },
-        cancelOnError: true,
-      ).asFuture();
+          return chunk;
+        }));
+      } finally {
+        await output.close();
+      }
+      log('\nDownloaded to $outputPath\n');
     } else {
       throw Exception(
           'Failed to download $url. Status code: ${response.statusCode}');
@@ -103,7 +97,8 @@ Future<void> downloadJar(
 
 /// Executes the OpenAPI Generator using all JARs in the classpath
 Future<void> executeWithClasspath(List<String> jarPaths, List<String> arguments,
-    [ProcessRunner process = const ProcessRunner()]) async {
+    {String? javaExecutable,
+    ProcessRunner process = const ProcessRunner()}) async {
   final javaOpts = Platform.environment['JAVA_OPTS'] ?? '';
   final classpath = jarPaths.join(Platform.isWindows ? ';' : ':');
   final commands = [
@@ -117,8 +112,8 @@ Future<void> executeWithClasspath(List<String> jarPaths, List<String> arguments,
     commands.insert(0, javaOpts);
   }
 
-  final result =
-      await process.run('java', commands, runInShell: Platform.isWindows);
+  final result = await process.run(javaExecutable ?? 'java', commands,
+      runInShell: javaExecutable == null && Platform.isWindows);
   stdout.write(result.stdout);
   if (result.stderr.toString().isNotEmpty) stderr.write(result.stderr);
   exitCode = result.exitCode;
@@ -131,6 +126,7 @@ Future<void> main(List<String> arguments) async {
     downloadJar: downloadJar,
     executeWithClasspath: executeWithClasspath,
     log: _logOutput,
+    logError: stderr.writeln,
   );
 }
 
@@ -138,9 +134,11 @@ Future<void> runMain({
   required List<String> arguments,
   required Future<Map<String, dynamic>> Function(String) loadConfig,
   required Future<void> Function(String, String) downloadJar,
-  required Future<void> Function(List<String>, List<String>)
+  required Future<void> Function(List<String>, List<String>,
+          {String? javaExecutable})
       executeWithClasspath,
   required void Function(String) log,
+  void Function(String)? logError,
 }) async {
   exitCode = 0;
 
@@ -155,6 +153,12 @@ Future<void> runMain({
 
   try {
     final config = await loadConfig(configFilePath);
+    final javaExecutable = config[ConfigKeys.javaExecutable];
+    if (javaExecutable != null &&
+        (javaExecutable is! String || !p.isAbsolute(javaExecutable))) {
+      throw FormatException(
+          'javaExecutable in $configFilePath must be an absolute path to the Java executable.');
+    }
     final version = config[ConfigKeys.openapiGeneratorVersion] ??
         ConfigDefaults.openapiGeneratorVersion;
     final additionalCommands = config[ConfigKeys.additionalCommands] ??
@@ -195,15 +199,19 @@ Future<void> runMain({
     ];
 
     // Execute with classpath
+    if (javaExecutable != null) {
+      log('Using configured Java executable: $javaExecutable');
+    }
     await executeWithClasspath(
       jarPaths,
       filteredArguments
           .map((e) => e.trim())
           .where((e) => e.isNotEmpty)
           .toList(),
+      javaExecutable: javaExecutable as String?,
     );
   } catch (e) {
-    log('Error: $e');
+    (logError ?? log)('Error: $e');
     exitCode = 1;
   }
 }

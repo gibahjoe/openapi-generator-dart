@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
@@ -7,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 import '../bin/main.dart';
+import '../bin/main.dart' as cli show main;
 
 void main() {
   late Directory tempDir;
@@ -40,6 +42,7 @@ void main() {
         ConfigDefaults.openapiGeneratorVersion);
     expect(config[ConfigKeys.additionalCommands],
         ConfigDefaults.additionalCommands);
+    expect(config, containsPair(ConfigKeys.javaExecutable, null));
     expect(config[ConfigKeys.downloadUrlOverride],
         ConfigDefaults.downloadUrlOverride);
     expect(config[ConfigKeys.jarCachePath], ConfigDefaults.jarCacheDir);
@@ -52,23 +55,16 @@ void main() {
   });
 
   test('downloadJar downloads a JAR file when it does not exist', () async {
-    // Mock the HTTP client to avoid real network calls
-    final mockClient = MockClient((request) async {
-      return http.Response.bytes(
-          List<int>.filled(1024, 1), 200); // 1 KB of dummy data
-    });
-    http.Client client = mockClient;
-
-    var jarFile = File(jarFilePath);
+    final bytes = List.generate(1024, (i) => i % 256);
+    final client = MockClient((_) async => http.Response.bytes(bytes, 200));
+    final messages = <String>[];
+    final jarFile = File(jarFilePath);
     expect(jarFile.existsSync(), isFalse);
-    await downloadJar(constructJarUrl('test'), jarFilePath, client: client);
+    await downloadJar(constructJarUrl('test'), jarFilePath,
+        client: client, log: messages.add);
 
-    // Verify the file was downloaded
-    expect(await jarFile.exists(), isTrue);
-    printOnFailure('Downloaded Jar content');
-    printOnFailure(jarFile.readAsStringSync());
-    expect(await jarFile.length(), greaterThan(0));
-    jarFile.deleteSync();
+    expect(messages.last, contains('Downloaded to $jarFilePath'));
+    expect(jarFile.readAsBytesSync(), orderedEquals(bytes));
   });
 
   test('downloadJar does not download if file already exists', () async {
@@ -102,7 +98,7 @@ void main() {
       commands.insert(0, javaOpts);
     }
     // Run the process with the JARs in the classpath
-    await executeWithClasspath(jarPaths, args, TestProcessRunner(
+    await executeWithClasspath(jarPaths, args, process: TestProcessRunner(
       runDelegate: (executable, arguments,
           {environment, runInShell, workingDirectory}) async {
         expect(executable, 'java');
@@ -113,11 +109,89 @@ void main() {
     ));
   });
 
+  test('javaExecutable with spaces is launched directly without a shell',
+      () async {
+    const java = r'C:\Program Files\Android\Android Studio\jbr\bin\java.exe';
+    String? launched;
+    await executeWithClasspath([jarFilePath], ['version'], javaExecutable: java,
+        process: TestProcessRunner(runDelegate: (executable, arguments,
+            {environment, runInShell, workingDirectory}) async {
+      launched = executable;
+      expect(runInShell, isFalse);
+      expect(arguments, contains(jarFilePath));
+      return ProcessResult(1, 0, '', '');
+    }));
+    expect(launched, java);
+  });
+
   test('constructJarUrl constructs the correct URL', () {
     final version = '7.9.0';
     final expectedUrl =
         'https://repo1.maven.org/maven2/org/openapitools/openapi-generator-cli/7.9.0/openapi-generator-cli-7.9.0.jar';
     expect(constructJarUrl(version), equals(expectedUrl));
+  });
+
+  test('rejects invalid javaExecutable before downloading or launching',
+      () async {
+    final savedExitCode = exitCode;
+    addTearDown(() => exitCode = savedExitCode);
+    for (final invalid in ['', 'relative/bin/java', 17]) {
+      final errors = <String>[];
+      var attemptedGeneration = false;
+      await runMain(
+        arguments: ['version'],
+        loadConfig: (_) async => {ConfigKeys.javaExecutable: invalid},
+        downloadJar: (_, __) async {
+          attemptedGeneration = true;
+        },
+        executeWithClasspath: (_, __, {String? javaExecutable}) async {
+          attemptedGeneration = true;
+        },
+        log: (_) {},
+        logError: errors.add,
+      );
+      expect(exitCode, 1);
+      expect(errors.single, contains('javaExecutable'));
+      expect(attemptedGeneration, isFalse);
+    }
+  });
+
+  test(
+      'loads the executable from the selected config and logs it before launch',
+      () async {
+    final java = p.join(tempDir.path, 'Test JDK', 'bin', 'java');
+    await File(configFilePath).writeAsString(jsonEncode({
+      ConfigKeys.javaExecutable: java,
+      ConfigKeys.jarCachePath: tempDir.path,
+      ConfigKeys.customGeneratorUrls: [],
+    }));
+    final events = <String>[];
+    String? launched;
+    await runMain(
+      arguments: ['--config', configFilePath, 'version'],
+      loadConfig: loadOrCreateConfig,
+      downloadJar: (_, __) async {},
+      executeWithClasspath: (_, args, {String? javaExecutable}) async {
+        expect(args, ['version']);
+        launched = javaExecutable;
+        events.add('launch');
+      },
+      log: events.add,
+    );
+    expect(launched, java);
+    expect(
+        events,
+        containsAllInOrder(
+            ['Using configured Java executable: $java', 'launch']));
+  });
+
+  test('CLI entry point returns a failure for an invalid executable setting',
+      () async {
+    final savedExitCode = exitCode;
+    addTearDown(() => exitCode = savedExitCode);
+    await File(configFilePath).writeAsString('{"javaExecutable": false}');
+    await cli.main(['--config', configFilePath, 'version']);
+    expect(exitCode, 1);
   });
 
   test('runMain successfully loads config and calls required methods',
@@ -144,9 +218,8 @@ void main() {
     }
 
     Future<void> mockExecuteWithClasspath(
-      List<String> jarPaths,
-      List<String> args,
-    ) async {
+        List<String> jarPaths, List<String> args,
+        {String? javaExecutable}) async {
       expect(jarPaths, isNotEmpty); // JARs should be included in classpath
       expect(args, contains('generate')); // Check arguments passed correctly
     }
@@ -167,6 +240,8 @@ void main() {
     // Verify log output
     expect(
         logBuffer.toString(), contains('Using config file: $mockConfigPath'));
+    expect(logBuffer.toString(),
+        isNot(contains('Using configured Java executable:')));
   });
 
   test('runMain handles errors gracefully and sets exitCode to 1', () async {
@@ -183,7 +258,8 @@ void main() {
     }
 
     Future<void> mockExecuteWithClasspath(
-        List<String> jarPaths, List<String> args) async {
+        List<String> jarPaths, List<String> args,
+        {String? javaExecutable}) async {
       fail('executeWithClasspath should not be called on error');
     }
 
@@ -218,7 +294,8 @@ void main() {
 
     var executedCommands = <String>[];
     Future<void> mockExecuteWithClasspath(
-        List<String> jarPaths, List<String> args) async {
+        List<String> jarPaths, List<String> args,
+        {String? javaExecutable}) async {
       executedCommands.addAll(args);
     }
 
