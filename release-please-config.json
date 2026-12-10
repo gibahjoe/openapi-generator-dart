@@ -6,18 +6,15 @@
   "packages": {
     "openapi-generator": {
       "package-name": "openapi_generator",
-      "component": "openapi_generator",
-      "release-as": "7.0.0"
+      "component": "openapi_generator"
     },
     "openapi-generator-annotations": {
       "package-name": "openapi_generator_annotations",
-      "component": "openapi_generator_annotations",
-      "release-as": "7.0.0"
+      "component": "openapi_generator_annotations"
     },
     "openapi-generator-cli": {
       "package-name": "openapi_generator_cli",
-      "component": "openapi_generator_cli",
-      "release-as": "7.0.0"
+      "component": "openapi_generator_cli"
     }
   },
   "plugins": [
