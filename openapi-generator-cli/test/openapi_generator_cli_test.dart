@@ -55,23 +55,16 @@ void main() {
   });
 
   test('downloadJar downloads a JAR file when it does not exist', () async {
-    // Mock the HTTP client to avoid real network calls
-    final mockClient = MockClient((request) async {
-      return http.Response.bytes(
-          List<int>.filled(1024, 1), 200); // 1 KB of dummy data
-    });
-    http.Client client = mockClient;
-
-    var jarFile = File(jarFilePath);
+    final bytes = List.generate(1024, (i) => i % 256);
+    final client = MockClient((_) async => http.Response.bytes(bytes, 200));
+    final messages = <String>[];
+    final jarFile = File(jarFilePath);
     expect(jarFile.existsSync(), isFalse);
-    await downloadJar(constructJarUrl('test'), jarFilePath, client: client);
+    await downloadJar(constructJarUrl('test'), jarFilePath,
+        client: client, log: messages.add);
 
-    // Verify the file was downloaded
-    expect(await jarFile.exists(), isTrue);
-    printOnFailure('Downloaded Jar content');
-    printOnFailure(jarFile.readAsStringSync());
-    expect(await jarFile.length(), greaterThan(0));
-    jarFile.deleteSync();
+    expect(messages.last, contains('Downloaded to $jarFilePath'));
+    expect(jarFile.readAsBytesSync(), orderedEquals(bytes));
   });
 
   test('downloadJar does not download if file already exists', () async {

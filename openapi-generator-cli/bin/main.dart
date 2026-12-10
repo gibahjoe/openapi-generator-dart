@@ -73,26 +73,19 @@ Future<void> downloadJar(
       final output = file.openWrite();
       var downloadedBytes = 0;
 
-      await response.stream.listen(
-        (chunk) {
+      try {
+        await output.addStream(response.stream.map((chunk) {
           downloadedBytes += chunk.length;
-          output.add(chunk);
-
-          // Display progress if content length is known
           if (contentLength != 0) {
             final progress = (downloadedBytes / contentLength) * 100;
             log('\rProgress: ${progress.toStringAsFixed(2)}%');
           }
-        },
-        onDone: () async {
-          await output.close();
-          log('\nDownloaded to $outputPath\n');
-        },
-        onError: (e) {
-          log('\nDownload failed: $e\n');
-        },
-        cancelOnError: true,
-      ).asFuture();
+          return chunk;
+        }));
+      } finally {
+        await output.close();
+      }
+      log('\nDownloaded to $outputPath\n');
     } else {
       throw Exception(
           'Failed to download $url. Status code: ${response.statusCode}');
