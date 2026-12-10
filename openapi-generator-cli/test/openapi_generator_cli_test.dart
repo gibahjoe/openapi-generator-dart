@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
@@ -7,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 import '../bin/main.dart';
+import '../bin/main.dart' as cli show main;
 
 void main() {
   late Directory tempDir;
@@ -159,6 +161,44 @@ void main() {
       expect(errors.single, contains('javaExecutable'));
       expect(attemptedGeneration, isFalse);
     }
+  });
+
+  test(
+      'loads the executable from the selected config and logs it before launch',
+      () async {
+    final java = p.join(tempDir.path, 'Test JDK', 'bin', 'java');
+    await File(configFilePath).writeAsString(jsonEncode({
+      ConfigKeys.javaExecutable: java,
+      ConfigKeys.jarCachePath: tempDir.path,
+      ConfigKeys.customGeneratorUrls: [],
+    }));
+    final events = <String>[];
+    String? launched;
+    await runMain(
+      arguments: ['--config', configFilePath, 'version'],
+      loadConfig: loadOrCreateConfig,
+      downloadJar: (_, __) async {},
+      executeWithClasspath: (_, args, {String? javaExecutable}) async {
+        expect(args, ['version']);
+        launched = javaExecutable;
+        events.add('launch');
+      },
+      log: events.add,
+    );
+    expect(launched, java);
+    expect(
+        events,
+        containsAllInOrder(
+            ['Using configured Java executable: $java', 'launch']));
+  });
+
+  test('CLI entry point returns a failure for an invalid executable setting',
+      () async {
+    final savedExitCode = exitCode;
+    addTearDown(() => exitCode = savedExitCode);
+    await File(configFilePath).writeAsString('{"javaExecutable": false}');
+    await cli.main(['--config', configFilePath, 'version']);
+    expect(exitCode, 1);
   });
 
   test('runMain successfully loads config and calls required methods',
