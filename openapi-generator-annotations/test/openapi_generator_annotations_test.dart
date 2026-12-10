@@ -6,6 +6,22 @@ import 'package:test/test.dart';
 import 'utils.dart';
 
 void main() {
+  group('AdditionalProperties.useFinalProperties', () {
+    for (final value in [false, true]) {
+      test('preserves explicit $value in map and annotation source', () {
+        final props = AdditionalProperties(useFinalProperties: value);
+        expect(props.toMap(), containsPair('useFinalProperties', value));
+        expect(props.toString(), contains('useFinalProperties: $value,'));
+      });
+    }
+
+    test('omits the option when not supplied', () {
+      const props = AdditionalProperties();
+      expect(props.toMap().containsKey('useFinalProperties'), isFalse);
+      expect(props.toString(), isNot(contains('useFinalProperties')));
+    });
+  });
+
   group('OpenApi', () {
     test('defaults', () {
       final props = Openapi(
