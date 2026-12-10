@@ -1,8 +1,12 @@
 @Timeout(Duration(minutes: 5))
 library github_issues_test;
 
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:mockito/mockito.dart' show Fake;
+import 'package:source_gen/source_gen.dart' show InvalidGenerationSourceError;
+import 'package:openapi_generator/src/validate_serializer.dart';
 import 'package:openapi_generator/src/models/generator_arguments.dart';
 import 'package:openapi_generator/src/process_runner.dart';
 import 'package:openapi_generator_annotations/openapi_generator_annotations.dart';
@@ -14,6 +18,20 @@ import 'package:yaml/yaml.dart';
 
 import 'utils.dart';
 
+// A permissions-based test would still read the file when run as root.
+class _UnreadableConfig extends Fake implements File {
+  @override
+  final String path;
+  _UnreadableConfig(this.path);
+
+  @override
+  bool existsSync() => true;
+
+  @override
+  String readAsStringSync({Encoding encoding = utf8}) =>
+      throw FileSystemException('Permission denied', path);
+}
+
 /// We test the build runner by mocking the specs and then checking the output
 /// content for the expected generate command.
 ///
@@ -22,6 +40,104 @@ import 'utils.dart';
 /// If you do not want to generate the actual code, then you can initialise [MockProcessRunner] in the test
 void main() {
   var processRunner = ProcessRunner();
+  group('Github Issues #194', () {
+    group('Freezed preflight', () {
+      late File config;
+      const freezed = DioProperties(
+        serializationLibrary: DioSerializationLibrary.freezed,
+      );
+      setUp(() {
+        final dir = Directory.systemTemp.createTempSync('freezed-config-');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        config = File(path.join(dir.path, 'openapi_generator_config.json'));
+      });
+      void validate([Generator generator = Generator.dio]) =>
+          validateSerializer(generator, freezed, config);
+
+      test('no config: reports both choices without writing a config', () {
+        expect(validate, throwsA(predicate((e) {
+          final message = e.toString();
+          return message.contains('7.17.0') &&
+              message.contains('"openapiGeneratorVersion": "7.27.0"') &&
+              message.contains('DioSerializationLibrary.builtValue') &&
+              message.contains(
+                  'README.md#optional-generate-freezed-models-with-dio');
+        })));
+        expect(config.existsSync(), isFalse);
+      });
+      for (final version in ['7.26.1', '7.27.0-beta.1', 'not-a-version']) {
+        test('rejects $version before generation', () {
+          config.writeAsStringSync(
+              jsonEncode({'openapiGeneratorVersion': version}));
+          expect(validate,
+              throwsA(predicate((e) => e.toString().contains(version))));
+        });
+      }
+      for (final entry in {'truncated JSON': '{', 'JSON array': '[]'}.entries) {
+        test('reports the config path and remedy for ${entry.key}', () {
+          config.writeAsStringSync(entry.value);
+          expect(
+              validate,
+              throwsA(isA<InvalidGenerationSourceError>().having(
+                (e) => e.message,
+                'message',
+                allOf(contains('Invalid ${config.path}:'),
+                    contains('"openapiGeneratorVersion": "7.27.0"')),
+              )));
+        });
+      }
+      test('reports the filesystem error separately from invalid JSON', () {
+        expect(
+          () => validateSerializer(
+              Generator.dio, freezed, _UnreadableConfig(config.path)),
+          throwsA(isA<InvalidGenerationSourceError>().having(
+            (e) => e.message,
+            'message',
+            contains('Cannot read ${config.path}: Permission denied'),
+          )),
+        );
+      });
+      for (final version in ['7.27.0', '7.100.0', '8.0.0']) {
+        test('accepts $version', () {
+          config.writeAsStringSync(
+              jsonEncode({'openapiGeneratorVersion': version}));
+          validate();
+        });
+      }
+      test('explains which generator to select', () {
+        for (final generator in [Generator.dart, Generator.dioAlt]) {
+          expect(
+              () => validate(generator),
+              throwsA(
+                  predicate((e) => e.toString().contains('Generator.dio'))));
+        }
+      });
+      test('other serializers do not require a version check', () {
+        config.writeAsStringSync('invalid json');
+        validateSerializer(Generator.dio, const DioProperties(), config);
+        validateSerializer(
+            Generator.dio,
+            const DioProperties(
+              serializationLibrary: DioSerializationLibrary.jsonSerializable,
+            ),
+            config);
+      });
+    });
+    test('passes the Freezed serializer to dart-dio', () async {
+      final args = await getArguments(const Openapi(
+        inputSpec: InputSpec(path: 'openapi.yaml'),
+        generatorName: Generator.dio,
+        additionalProperties: DioProperties(
+          serializationLibrary: DioSerializationLibrary.freezed,
+        ),
+      ));
+      expect(args.jarArgs, contains('-g=dart-dio'));
+      final properties = args.jarArgs
+          .singleWhere((arg) => arg.startsWith('--additional-properties='));
+      expect(properties.substring('--additional-properties='.length).split(','),
+          contains('serializationLibrary=freezed'));
+    });
+  });
   group('Github Issues #201', () {
     test('the package constraint admits analyzer 10', () {
       final pubspec = loadYaml(File('pubspec.yaml').readAsStringSync());
