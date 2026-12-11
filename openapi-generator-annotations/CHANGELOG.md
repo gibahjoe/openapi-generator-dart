@@ -4,6 +4,13 @@
 
 * fixed spec diff tracking
 
+## [7.1.1](https://github.com/gibahjoe/openapi-generator-dart/compare/v7.1.0...v7.1.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **annotations:** recognize CLI generator names ([f85e0e0](https://github.com/gibahjoe/openapi-generator-dart/commit/f85e0e0368706a49306a79a6fb0ea33d29c5455a))
+
 ## [7.1.0](https://github.com/gibahjoe/openapi-generator-dart/compare/v7.0.0...v7.1.0) (2026-12-10)
 
 
