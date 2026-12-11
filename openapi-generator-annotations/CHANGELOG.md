@@ -4,6 +4,13 @@
 
 * fixed spec diff tracking
 
+## [7.1.2](https://github.com/gibahjoe/openapi-generator-dart/compare/v7.1.1...v7.1.2) (2026-12-11)
+
+
+### Tests
+
+* cover package defaults and failed downloads ([7cf8f35](https://github.com/gibahjoe/openapi-generator-dart/commit/7cf8f351ea0ccb2b33e1eadd82a3acc6f0d4b124))
+
 ## [7.1.1](https://github.com/gibahjoe/openapi-generator-dart/compare/v7.1.0...v7.1.1) (2026-12-11)
 
 

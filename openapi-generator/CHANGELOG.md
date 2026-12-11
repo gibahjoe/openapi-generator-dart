@@ -25,6 +25,13 @@
 * update README for clarity and formatting; adjust generator arguments and caching logic ([2c85976](https://github.com/gibahjoe/openapi-generator-dart/commit/2c8597617eb90b1635404bae5ea2c20311d202bd))
 * updated analyzer and source_gen dependencies ([7b2b4b7](https://github.com/gibahjoe/openapi-generator-dart/commit/7b2b4b7c2ad63630692cd74be4ca68eda6793b43)), closes [#192](https://github.com/gibahjoe/openapi-generator-dart/issues/192)
 
+## [7.1.2](https://github.com/gibahjoe/openapi-generator-dart/compare/v7.1.1...v7.1.2) (2026-12-11)
+
+
+### Tests
+
+* cover package defaults and failed downloads ([7cf8f35](https://github.com/gibahjoe/openapi-generator-dart/commit/7cf8f351ea0ccb2b33e1eadd82a3acc6f0d4b124))
+
 ## [7.1.1](https://github.com/gibahjoe/openapi-generator-dart/compare/v7.1.0...v7.1.1) (2026-12-11)
 
 
