@@ -16,6 +16,11 @@ void main() {
             () => expect(EnumTransformer.wrapper('none'), Wrapper.none));
       });
       group('Generator', () {
+        for (final generator in Generator.values) {
+          final name = EnumTransformer.generatorName(generator);
+          test('round-trips $name',
+              () => expect(EnumTransformer.generator(name), generator));
+        }
         test('dart',
             () => expect(EnumTransformer.generator('dart'), Generator.dart));
         test('dio',

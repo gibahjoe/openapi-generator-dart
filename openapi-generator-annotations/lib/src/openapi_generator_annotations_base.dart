@@ -974,14 +974,16 @@ class EnumTransformer {
     }
   }
 
-  /// Converts the given [name] to the matching [Generator] name.
+  /// Accepts an enum name or the CLI name returned by [generatorName].
   ///
   /// Defaults to [Generator.dart];
   static Generator generator(String? name) {
     switch (name) {
       case 'dio':
+      case 'dart-dio':
         return Generator.dio;
       case 'dioAlt':
+      case 'dart2-api':
         return Generator.dioAlt;
       default:
         return Generator.dart;
