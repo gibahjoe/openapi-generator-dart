@@ -1,6 +1,6 @@
 name: openapi_generator_cli
 description: A dart wrapper around openapi-generator inspired by the node implementation.
-version: 7.1.1
+version: 7.1.2
 homepage: https://github.com/gibahjoe/openapi-generator-dart
 
 environment:
