@@ -170,11 +170,12 @@ void main() {
     });
   });
   group('Github Issues #201', () {
-    test('the package constraint admits analyzer 10', () {
+    test('the package constraint admits analyzer 10 and 14.7', () {
       final pubspec = loadYaml(File('pubspec.yaml').readAsStringSync());
       final constraint = VersionConstraint.parse(
           pubspec['dependencies']['analyzer'] as String);
       expect(constraint.allows(Version(10, 0, 0)), isTrue);
+      expect(constraint.allows(Version(14, 7, 0)), isTrue);
     });
   });
   group('Github Issues', () {

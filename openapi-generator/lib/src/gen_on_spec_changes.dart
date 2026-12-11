@@ -77,7 +77,7 @@ FutureOr<Map<String, dynamic>> loadSpec(
     }
   }
 
-  if (!(specConfig is RemoteSpec)) {
+  if (specConfig is! RemoteSpec) {
     final file = File(specConfig.path);
     if (file.existsSync()) {
       final contents = await file.readAsString();
@@ -194,7 +194,7 @@ Map<String, dynamic> convertYamlMapToDartMap({required YamlMap yamlMap}) {
 List<dynamic> convertYamlListToDartList({required YamlList yamlList}) {
   final converted = [];
 
-  yamlList.forEach((element) {
+  for (final element in yamlList) {
     if (element is YamlList) {
       converted.add(convertYamlListToDartList(yamlList: element));
     } else if (element is YamlMap) {
@@ -202,7 +202,7 @@ List<dynamic> convertYamlListToDartList({required YamlList yamlList}) {
     } else {
       converted.add(element);
     }
-  });
+  }
 
   return converted;
 }

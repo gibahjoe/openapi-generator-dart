@@ -27,7 +27,7 @@ class OpenapiGenerator extends GeneratorForAnnotation<annots.Openapi> {
 
   @override
   FutureOr<String> generateForAnnotatedElement(
-      Element element, ConstantReader annotations, BuildStep buildStep) async {
+      Element element, ConstantReader annotation, BuildStep buildStep) async {
     logOutputMessage(
       log: log,
       communication: OutputMessage(
@@ -50,7 +50,7 @@ class OpenapiGenerator extends GeneratorForAnnotation<annots.Openapi> {
         );
       } else {
         // Transform the annotations.
-        final args = GeneratorArguments(annotations: annotations);
+        final args = GeneratorArguments(annotations: annotation);
         validateSerializer(args.generator, args.additionalProperties,
             File(ConfigDefaults.configFileName));
 
@@ -526,7 +526,7 @@ class OpenapiGenerator extends GeneratorForAnnotation<annots.Openapi> {
   }) async =>
       cacheSpec(spec: updatedSpec, outputLocation: cachedPath);
 
-  Future<void> updateAnnotatedFile({required annotatedPath}) async {
+  Future<void> updateAnnotatedFile({required String annotatedPath}) async {
     // The should exist since that is what triggered the build to begin with so
     // there is no point in verifying it exists. It is also a relative file since
     // it exists within the project.
