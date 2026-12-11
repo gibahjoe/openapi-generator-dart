@@ -59,8 +59,14 @@ jobs:
 
   publish_cli:
     name: Publish CLI Package
-    needs: [detect_packages, test]
-    if: ${{ needs.detect_packages.outputs.cli == 'true' }}
+    # The reusable publisher shares one archive name across jobs in this run.
+    needs: [detect_packages, test, publish_annotations]
+    if: >-
+      !cancelled() &&
+      needs.detect_packages.result == 'success' &&
+      needs.detect_packages.outputs.cli == 'true' &&
+      needs.test.result == 'success' &&
+      (needs.publish_annotations.result == 'success' || needs.publish_annotations.result == 'skipped')
     permissions:
       id-token: write # Required for authentication using OIDC
     uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
