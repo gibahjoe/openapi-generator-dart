@@ -4,6 +4,13 @@
 
 * fixed spec diff tracking
 
+## [7.1.1](https://github.com/gibahjoe/openapi-generator-dart/compare/v7.1.0...v7.1.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **cli:** expose package-named library for pub validation ([90aff28](https://github.com/gibahjoe/openapi-generator-dart/commit/90aff2854a01a5c4f37363066700c0854f019bb3))
+
 ## [7.1.0](https://github.com/gibahjoe/openapi-generator-dart/compare/v7.0.0...v7.1.0) (2026-12-10)
 
 
