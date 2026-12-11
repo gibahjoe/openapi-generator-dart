@@ -99,6 +99,7 @@ jobs:
           channel: 'stable'
       - run: flutter pub get
       - run: flutter pub run build_runner build --delete-conflicting-outputs
+        timeout-minutes: 15
       - run: flutter build apk
 
   #      - name: Upload artifact (Client) ⬆️💻
