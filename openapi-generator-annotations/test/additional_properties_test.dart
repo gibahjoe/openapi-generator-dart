@@ -153,8 +153,8 @@ void main() {
         'pubDescription',
         'pubAuthor',
         'pubAuthorEmail',
-        'sourceFolder'
-            'dateLibrary',
+        'sourceFolder',
+        'dateLibrary',
         'nullableFields',
         'serializationLibrary'
       ]) {
@@ -270,12 +270,10 @@ void main() {
         'pubDescription',
         'pubAuthor',
         'pubAuthorEmail',
-        'sourceFolder'
-            'nullSafe,'
-            'nullSafeArrayDefault,'
-            'listAnyOf,'
-            'pubspecDevDependencies,'
-            'pubspecDependencies'
+        'sourceFolder',
+        'listAnyOf',
+        'pubspecDevDependencies',
+        'pubspecDependencies'
       ]) {
         expect(map.containsKey(element), isFalse);
       }

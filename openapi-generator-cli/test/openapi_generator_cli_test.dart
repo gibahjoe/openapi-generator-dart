@@ -67,6 +67,15 @@ void main() {
     expect(jarFile.readAsBytesSync(), orderedEquals(bytes));
   });
 
+  test('downloadJar does not cache an HTTP error response', () async {
+    final client = MockClient((_) async => http.Response('Not found', 404));
+    await expectLater(
+        downloadJar(constructJarUrl('test'), jarFilePath, client: client),
+        throwsA(isA<Exception>().having(
+            (e) => e.toString(), 'message', contains('Status code: 404'))));
+    expect(File(jarFilePath).existsSync(), isFalse);
+  });
+
   test('downloadJar does not download if file already exists', () async {
     // Create an empty file at the target path
     final file = await File(jarFilePath).create();

@@ -42,6 +42,21 @@ void main() {
             throwsA(isA<OutputMessage>().having((e) => e.message, 'message',
                 contains('Invalid spec file format'))));
       });
+      test('rejects an HTML response before downloading an extensionless spec',
+          () async {
+        final methods = <String>[];
+        final client = MockClient((request) async {
+          methods.add(request.method);
+          return http.Response('', 200, headers: {'content-type': 'text/html'});
+        });
+        await expectLater(
+            loadSpec(
+                specConfig: const RemoteSpec(path: 'https://example.com/api'),
+                client: client),
+            throwsA(isA<OutputMessage>().having(
+                (error) => error.message, 'message', contains('text/html'))));
+        expect(methods, ['HEAD']);
+      });
       test('supports json remote spec without extension', () async {
         final url =
             Uri.parse('https://example.com/api'); // Mock remote spec URL
